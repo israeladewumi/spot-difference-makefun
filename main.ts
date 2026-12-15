@@ -1,18 +1,20 @@
-// TWIN TOWN hand-in (Node 22, standard library only).
-// Copies the playable game and its screenshots into the output folder, then
-// writes dossier.json there with the vendored make.fun library. Outside the
-// grader, MAKEFUN_OUTPUT_DIR stands in for /output.
+// Twin Town hand-in program, rewritten for the v2 clarity entry.
+// The grader runs this file with Node. Its job is small and exact:
+// stage the playable game plus its four screenshots into the output
+// directory, then ask the vendored library to summarise that staged
+// tree as dossier.json for the judges.
 import { cpSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildDossier, type DossierCaps } from "./vendor/makefun-game.ts";
 
-const repoRoot = dirname(fileURLToPath(import.meta.url));
-const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+const here = dirname(fileURLToPath(import.meta.url));
+const destination = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 
-// Caps mirror this bounty's gate; only text_max_bytes shapes the dossier
-// bytes, the rest refuse an entry the scorer would refuse anyway.
-const caps: DossierCaps = {
+// These limits restate the bounty gate. Text size is the one that
+// shapes the dossier itself; the others simply stop us handing in
+// something the scorer would reject on sight.
+const gate: DossierCaps = {
   text_max_bytes: 163840,
   screenshots: { max: 4, max_bytes: 262144 },
   game_max_files: 993,
@@ -20,17 +22,25 @@ const caps: DossierCaps = {
   game_path_max_bytes: 1000,
 };
 
-function stage(name: string): void {
-  const from = join(repoRoot, name);
-  if (existsSync(from)) cpSync(from, join(outDir, name), { recursive: true });
+const staged: string[] = [];
+
+function copyIntoOutput(folder: string): void {
+  const source = join(here, folder);
+  if (!existsSync(source)) {
+    throw new Error(`twin-town: missing ${folder}/ beside main.ts`);
+  }
+  cpSync(source, join(destination, folder), { recursive: true });
+  staged.push(folder);
 }
 
-mkdirSync(outDir, { recursive: true });
-stage("game");
-mkdirSync(join(outDir, "screenshots"), { recursive: true });
-stage("screenshots");
+mkdirSync(destination, { recursive: true });
+copyIntoOutput("game");
+copyIntoOutput("screenshots");
 
-const dossier = buildDossier(outDir, caps);
-writeFileSync(join(outDir, "dossier.json"), dossier);
-const dossierMiB = (dossier.length / 1048576).toFixed(3);
-console.log(`twin-town: dossier.json written, ${dossier.length} bytes (${dossierMiB} MiB)`);
+const dossierText = buildDossier(destination, gate);
+writeFileSync(join(destination, "dossier.json"), dossierText);
+
+const mebibytes = (dossierText.length / 1048576).toFixed(3);
+console.log(
+  `twin-town: staged ${staged.join(" + ")}, dossier.json ${dossierText.length} bytes (${mebibytes} MiB)`,
+);
