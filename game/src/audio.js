@@ -1,40 +1,64 @@
-// Tiny synthesised sounds: a pop per find, a coin arpeggio when banking.
-let audioContext = null;
-let muted = false;
+// Small synthesised feedback sounds, no audio files needed.
+//
+// A find pops higher as the streak climbs, a mistake buzzes low, and
+// banking and clearing play short rising arpeggios. Everything is
+// wrapped so a browser without WebAudio simply stays silent.
+let context = null;
+let silenced = false;
+
 export function toggleMute() {
-  muted = !muted;
-  return muted;
+  silenced = !silenced;
+  return silenced;
 }
+
 export function isMuted() {
-  return muted;
+  return silenced;
 }
-function tone(frequency, delay, length, type) {
-  if (muted) return;
+
+// One enveloped oscillator note, scheduled delay seconds from now.
+function note(frequency, delay, length, wave) {
+  if (silenced) return;
   try {
-    audioContext = audioContext || new (window.AudioContext || window.webkitAudioContext)();
-    const oscillator = audioContext.createOscillator();
-    const gain = audioContext.createGain();
-    oscillator.type = type || "sine";
+    if (!context) {
+      const Constructor = window.AudioContext || window.webkitAudioContext;
+      context = new Constructor();
+    }
+    const start = context.currentTime + delay;
+    const oscillator = context.createOscillator();
+    const volume = context.createGain();
+    oscillator.type = wave || "sine";
     oscillator.frequency.value = frequency;
-    gain.gain.setValueAtTime(0.12, audioContext.currentTime + delay);
-    gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + delay + length);
-    oscillator.connect(gain).connect(audioContext.destination);
-    oscillator.start(audioContext.currentTime + delay);
-    oscillator.stop(audioContext.currentTime + delay + length);
+    volume.gain.setValueAtTime(0.12, start);
+    volume.gain.exponentialRampToValueAtTime(0.001, start + length);
+    oscillator.connect(volume).connect(context.destination);
+    oscillator.start(start);
+    oscillator.stop(start + length);
   } catch (error) {
-    // Sound is a garnish; a silent browser still plays the whole game.
+    // Silence is an acceptable soundtrack; never break the hunt for it.
   }
 }
+
+// A run of notes spaced evenly, used for the two celebrations.
+function arpeggio(notes, spacing, length) {
+  notes.forEach((frequency, index) => {
+    note(frequency, index * spacing, length, "triangle");
+  });
+}
+
 export function playFind(streak) {
-  tone(620 + streak * 60, 0, 0.16, "triangle");
-  tone(930 + streak * 60, 0.07, 0.2, "triangle");
+  const lift = streak * 60;
+  note(620 + lift, 0, 0.16, "triangle");
+  note(930 + lift, 0.07, 0.2, "triangle");
 }
+
 export function playMistake() {
-  tone(180, 0, 0.22, "sawtooth");
+  note(180, 0, 0.22, "sawtooth");
 }
+
 export function playBank() {
-  [660, 880, 1100, 1320].forEach((note, index) => tone(note, index * 0.07, 0.22, "triangle"));
+  arpeggio([660, 880, 1100, 1320], 0.07, 0.22);
 }
+
 export function playClear() {
-  [523, 659, 784, 1046, 1318].forEach((note, index) => tone(note, index * 0.09, 0.3, "triangle"));
+  arpeggio([523, 659, 784, 1046, 1318], 0.09, 0.3);
 }
