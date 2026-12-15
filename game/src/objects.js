@@ -1,6 +1,8 @@
 // Characterful paper-cut objects. Almost everything has a face.
+// V2 draws them larger (see the size factor in drawObject) with a softer
+// ink outline, so faces and lie changes read clearly across the panel.
 function face(ctx, x, y, s, mood) {
-  ctx.fillStyle = "#2b1836";
+  ctx.fillStyle = "#2e2a26";
   const eyeY = y - s * 0.05;
   if (mood === 2) {
     ctx.strokeStyle = "#2b1836"; ctx.lineWidth = Math.max(2, s * 0.06); ctx.lineCap = "round";
@@ -16,13 +18,13 @@ function face(ctx, x, y, s, mood) {
   else if (mood === 3) { ctx.arc(x, y + s * 0.16, s * 0.1, 0, 7); }
   else ctx.arc(x, y + s * 0.08, s * 0.18, Math.PI * 0.15, Math.PI * 0.85);
   ctx.stroke();
-  ctx.fillStyle = "rgba(255,112,166,0.75)";
+  ctx.fillStyle = "rgba(217,140,179,0.55)";
   ctx.beginPath(); ctx.arc(x - s * 0.34, y + s * 0.14, s * 0.1, 0, 7); ctx.fill();
   ctx.beginPath(); ctx.arc(x + s * 0.34, y + s * 0.14, s * 0.1, 0, 7); ctx.fill();
 }
 function outline(ctx, s) {
-  ctx.strokeStyle = "rgba(43,24,54,0.85)";
-  ctx.lineWidth = Math.max(2, s * 0.055);
+  ctx.strokeStyle = "rgba(46,42,38,0.8)";
+  ctx.lineWidth = Math.max(2, s * 0.05);
   ctx.lineJoin = "round";
 }
 function patternDots(ctx, x, y, s, colour) {
@@ -34,7 +36,7 @@ function patternDots(ctx, x, y, s, colour) {
 export function drawObject(ctx, object, panelX, panelY, panelW, panelH) {
   const x = panelX + object.x * panelW;
   const y = panelY + object.y * panelH;
-  const s = object.s * panelW * 0.082;
+  const s = object.s * panelW * 0.086;
   const c = object.colour;
   ctx.save();
   ctx.translate(x, y);

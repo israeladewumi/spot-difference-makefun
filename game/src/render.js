@@ -1,83 +1,72 @@
 // Panel renderer: two near-identical pictures, markers on every find.
+// V2 backdrop is deliberately quiet: a pale sky, two soft hills and one
+// ground band. No bunting, no speckles, nothing competing with the objects
+// the player is comparing.
 import { drawObject } from "./objects.js";
-import { panelRects, drawTopBar, drawBottomBar, drawTimerBar } from "./hud.js";
+import { panelRects, drawTopBar, drawBottomBar, drawTimerBar, INK, PAPER, ACCENT, TEAL } from "./hud.js";
 import { drawCatalog } from "./catalog.js";
 
 function drawBackdrop(ctx, family, rect) {
-  const gradient = ctx.createLinearGradient(0, rect.y, 0, rect.y + rect.h);
+  const horizon = rect.y + rect.h * 0.72;
+  const gradient = ctx.createLinearGradient(0, rect.y, 0, horizon);
   gradient.addColorStop(0, family.sky);
-  gradient.addColorStop(0.62, family.sky2);
-  gradient.addColorStop(0.63, family.hill);
-  gradient.addColorStop(0.8, family.ground);
-  gradient.addColorStop(1, family.ground);
+  gradient.addColorStop(1, family.sky2);
   ctx.fillStyle = gradient;
   ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
-  ctx.fillStyle = "rgba(255,255,255,0.20)";
-  for (let i = 0; i < 7; i++) {
-    ctx.beginPath();
-    ctx.ellipse(rect.x + 60 + i * 84, rect.y + 292 + (i % 2) * 22, 76, 34, 0, 0, 7);
-    ctx.fill();
-  }
-  ctx.fillStyle = "rgba(43,24,54,0.16)";
-  for (let i = 0; i < 26; i++) {
-    const px = rect.x + ((i * 173) % rect.w);
-    const py = rect.y + rect.h - 18 - ((i * 61) % 74);
-    ctx.beginPath();
-    ctx.ellipse(px, py, 15, 5, 0, 0, 7);
-    ctx.fill();
-  }
-  // Bunting across the top of every scene: festive, and a place to hide a change.
-  ctx.strokeStyle = "rgba(43,24,54,0.65)";
+  // Two soft hills sitting on the horizon.
+  ctx.fillStyle = family.hill;
+  ctx.globalAlpha = 0.55;
+  ctx.beginPath();
+  ctx.ellipse(rect.x + rect.w * 0.22, horizon + 6, rect.w * 0.34, 52, 0, Math.PI, 0);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(rect.x + rect.w * 0.8, horizon + 6, rect.w * 0.3, 42, 0, Math.PI, 0);
+  ctx.fill();
+  ctx.globalAlpha = 1;
+  // One ground band for the bottom row to stand on.
+  ctx.fillStyle = family.ground;
+  ctx.fillRect(rect.x, horizon, rect.w, rect.y + rect.h - horizon);
+  ctx.strokeStyle = "rgba(46,42,38,0.18)";
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(rect.x + 8, rect.y + 34);
-  ctx.quadraticCurveTo(rect.x + rect.w / 2, rect.y + 66, rect.x + rect.w - 8, rect.y + 34);
+  ctx.moveTo(rect.x, horizon);
+  ctx.lineTo(rect.x + rect.w, horizon);
   ctx.stroke();
-  const flagColours = ["#e63946", "#ffd166", "#06d6a0", "#4361ee", "#ff70a6"];
-  for (let i = 0; i < 13; i++) {
-    const t = i / 12;
-    const fx = rect.x + 16 + t * (rect.w - 32);
-    const fy = rect.y + 36 + Math.sin(t * Math.PI) * 24;
-    ctx.fillStyle = flagColours[i % flagColours.length];
-    ctx.beginPath();
-    ctx.moveTo(fx - 13, fy);
-    ctx.lineTo(fx + 13, fy);
-    ctx.lineTo(fx, fy + 26);
-    ctx.closePath();
-    ctx.fill();
-  }
 }
 function drawMarkers(ctx, game, rect, now) {
   game.scene.differences.forEach((difference, index) => {
     if (!difference.found) return;
     const x = rect.x + difference.x * rect.w;
     const y = rect.y + difference.y * rect.h;
-    const radius = Math.max(26, difference.radius * rect.w);
-    ctx.strokeStyle = "#06d6a0";
-    ctx.lineWidth = 6;
+    const radius = Math.max(30, difference.radius * rect.w);
+    ctx.strokeStyle = "#fffaf0";
+    ctx.lineWidth = 9;
     ctx.beginPath();
     ctx.arc(x, y, radius, 0, 7);
     ctx.stroke();
-    ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = TEAL;
+    ctx.lineWidth = 5;
     ctx.beginPath();
-    ctx.arc(x, y, radius + 5, 0, 7);
+    ctx.arc(x, y, radius, 0, 7);
     ctx.stroke();
-    ctx.fillStyle = "#06d6a0";
+    ctx.fillStyle = TEAL;
     ctx.beginPath();
-    ctx.arc(x + radius * 0.78, y - radius * 0.78, 15, 0, 7);
+    ctx.arc(x + radius * 0.82, y - radius * 0.82, 14, 0, 7);
     ctx.fill();
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "900 16px Arial, sans-serif";
+    ctx.strokeStyle = "#fffaf0";
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    ctx.fillStyle = "#fffaf0";
+    ctx.font = "900 15px Arial, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText(String(index + 1), x + radius * 0.78, y - radius * 0.78 + 6);
+    ctx.fillText(String(index + 1), x + radius * 0.82, y - radius * 0.82 + 5);
   });
   if (game.hintMark) {
     const x = rect.x + game.hintMark.x * rect.w;
     const y = rect.y + game.hintMark.y * rect.h;
-    const pulse = 34 + Math.sin(now / 180) * 8;
-    ctx.strokeStyle = "#ffd166";
-    ctx.lineWidth = 6;
+    const pulse = 40 + Math.sin(now / 180) * 7;
+    ctx.strokeStyle = ACCENT;
+    ctx.lineWidth = 5;
     ctx.setLineDash([10, 8]);
     ctx.beginPath();
     ctx.arc(x, y, pulse, 0, 7);
@@ -89,7 +78,7 @@ function drawMarkers(ctx, game, rect, now) {
 function drawPanel(ctx, game, rect, objects, now) {
   ctx.save();
   ctx.beginPath();
-  ctx.roundRect(rect.x, rect.y, rect.w, rect.h, 18);
+  ctx.roundRect(rect.x, rect.y, rect.w, rect.h, 16);
   ctx.clip();
   drawBackdrop(ctx, game.scene.family, rect);
   const sorted = objects.filter((object) => !object.hidden)
@@ -97,21 +86,23 @@ function drawPanel(ctx, game, rect, objects, now) {
   for (const object of sorted) drawObject(ctx, object, rect.x, rect.y, rect.w, rect.h);
   drawMarkers(ctx, game, rect, now);
   ctx.restore();
-  ctx.strokeStyle = "#ffd166";
-  ctx.lineWidth = 4;
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.roundRect(rect.x, rect.y, rect.w, rect.h, 18);
+  ctx.roundRect(rect.x, rect.y, rect.w, rect.h, 16);
   ctx.stroke();
-  ctx.fillStyle = "#2b1836";
+  // Small label chip, tucked into the top-left corner clear of row one.
+  ctx.font = "900 15px Arial, sans-serif";
+  const chipW = ctx.measureText(rect.label).width + 30;
+  ctx.fillStyle = INK;
   ctx.beginPath();
-  ctx.roundRect(rect.x + 14, rect.y + 10, rect.label.length * 11 + 28, 34, 17);
+  ctx.roundRect(rect.x + 12, rect.y + 10, chipW, 30, 15);
   ctx.fill();
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "900 17px Arial, sans-serif";
-  ctx.fillText(rect.label, rect.x + 28, rect.y + 33);
+  ctx.fillStyle = "#fffaf0";
+  ctx.fillText(rect.label, rect.x + 27, rect.y + 31);
 }
 export function drawGame(ctx, game, now) {
-  ctx.fillStyle = "#2b1836";
+  ctx.fillStyle = PAPER;
   ctx.fillRect(0, 0, 1280, 720);
   drawTopBar(ctx, game);
   drawTimerBar(ctx, game);
@@ -125,22 +116,21 @@ export function drawGame(ctx, game, now) {
       const rect = rects[game.wrongMark.panel];
       const x = rect.x + game.wrongMark.x * rect.w;
       const y = rect.y + game.wrongMark.y * rect.h;
-      ctx.strokeStyle = "#e63946";
+      ctx.strokeStyle = ACCENT;
       ctx.lineWidth = 8;
       ctx.lineCap = "round";
       ctx.beginPath(); ctx.moveTo(x - 18, y - 18); ctx.lineTo(x + 18, y + 18); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(x + 18, y - 18); ctx.lineTo(x - 18, y + 18); ctx.stroke();
     }
     if (game.cleared) {
-      ctx.fillStyle = "rgba(43,24,54,0.82)";
+      ctx.fillStyle = "rgba(46,42,38,0.88)";
       ctx.beginPath();
       ctx.roundRect(390, 300, 500, 110, 24);
       ctx.fill();
-      ctx.fillStyle = "#ffd166";
+      ctx.fillStyle = "#fffaf0";
       ctx.font = "900 42px Georgia, serif";
       ctx.textAlign = "center";
       ctx.fillText("SCENE CLEARED!", 640, 352);
-      ctx.fillStyle = "#ffffff";
       ctx.font = "700 20px Arial, sans-serif";
       ctx.fillText("Press ENTER for scene " + (game.sceneIndex + 2) + " of 120", 640, 388);
       ctx.textAlign = "left";

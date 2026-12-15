@@ -2,7 +2,7 @@
 const CATEGORIES = [
   ["Eagle Eye", "finds", [10, 50, 150, 400, 900, 1800, 3200, 5000]],
   ["Streak Keeper", "bestStreak", [3, 5, 7, 9, 12, 15, 18, 24]],
-  ["Pot Banker", "banked", [100000, 500000, 1500000, 4000000, 9000000, 18000000, 32000000, 50000000]],
+  ["Pot Banker", "banked", [1000, 4000, 10000, 22000, 45000, 80000, 130000, 200000]],
   ["Scene Clearer", "scenesCleared", [1, 5, 15, 35, 60, 85, 105, 120]],
   ["No-Hint Hero", "noHintClears", [1, 3, 8, 18, 35, 55, 80, 110]],
   ["Blitz Runner", "blitzClears", [1, 3, 8, 18, 35, 55, 80, 110]],

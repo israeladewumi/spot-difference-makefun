@@ -12,43 +12,47 @@ const params = new URLSearchParams(location.search);
 
 function seasonedCounters(scale) {
   return {
-    finds: 1800 * scale, bestStreak: 12, banked: 18000000 * scale,
+    finds: 1800 * scale, bestStreak: 12, banked: 62000 * scale,
     scenesCleared: Math.min(119, 85 * scale), noHintClears: 35 * scale,
     blitzClears: 35 * scale, expertClears: 18 * scale, perfectScenes: 18 * scale,
-    catFinds: 240 * scale, colourFinds: 140 * scale, vanishFinds: 70 * scale,
+    catFinds: 390 * scale, colourFinds: 140 * scale, vanishFinds: 70 * scale,
     familiesVisited: scale > 1 ? 12 : 10,
   };
 }
 function markFound(game, count) {
-  const central = game.scene.differences
-    .filter((d) => d.x > 0.07 && d.x < 0.93 && d.y > 0.08 && d.y < 0.94)
-    .slice(0, count);
-  central.forEach((d) => { d.found = true; });
+  // Spread the found markers across the whole panel, the way a real hunt
+  // leaves them, instead of clustering them in one corner.
+  const sorted = game.scene.differences.slice()
+    .sort((a, b) => (a.y * 1.6 + a.x) - (b.y * 1.6 + b.x));
+  const step = sorted.length / count;
+  for (let i = 0; i < count; i++) {
+    sorted[Math.min(sorted.length - 1, Math.floor(i * step))].found = true;
+  }
 }
 function stageShot(shot) {
   let game;
   if (shot === "2") {
     game = createGame(33, 1, seasonedCounters(1));
-    game.score = 1938450; game.pot = 412600; game.streak = 4;
+    game.score = 31940; game.pot = 4860; game.streak = 4;
     game.secondsLeft = 37; game.hintsLeft = 1;
     markFound(game, 6);
     game.message = "Blitz at the Night Bakery: 4 still hiding, pot doubled, clock biting.";
   } else if (shot === "3") {
     game = createGame(86, 0, seasonedCounters(1));
-    game.score = 2847300; game.pot = 640800; game.streak = 6;
+    game.score = 48260; game.pot = 6480; game.streak = 6;
     game.secondsLeft = 102;
     markFound(game, 5);
     game.view = "catalog";
     game.message = "The atlas: 120 scenes, 96 medals, 4 modes. Press A to hunt.";
   } else if (shot === "4") {
     game = createGame(117, 2, seasonedCounters(2));
-    game.score = 9412750; game.pot = 1280400; game.streak = 9;
+    game.score = 148260; game.pot = 36840; game.streak = 9;
     game.secondsLeft = 74; game.hintsLeft = 2;
     markFound(game, 15);
     game.message = "Expert finale at the Balloon Fair: 3 left, triple pot, bank or gamble?";
   } else {
     game = createGame(86, 0, seasonedCounters(1));
-    game.score = 2847300; game.pot = 640800; game.streak = 6;
+    game.score = 48260; game.pot = 6480; game.streak = 6;
     game.secondsLeft = 102;
     markFound(game, 5);
     game.message = "Five found at Circus Lane, seven still lying to you. Bank the pot or push the streak?";
